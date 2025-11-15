@@ -1,5 +1,7 @@
 # rag_pipeline/utils/uid_tools.py
 import hashlib
+import uuid
+from datetime import datetime
 from langchain_core.documents import Document
 
 
@@ -18,3 +20,13 @@ def set_uid_metadata(doc: Document, uid: str, parent_uid=None, parent_gran=None,
     if granularity:
         doc.metadata["granularity"] = granularity
     return doc
+
+
+def generate_uid() -> str:
+    """Generate a unique identifier."""
+    return str(uuid.uuid4())
+
+
+def generate_session_id() -> str:
+    """Generate a unique session identifier."""
+    return f"session_{str(uuid.uuid4())[:8]}_{int(datetime.now().timestamp())}"

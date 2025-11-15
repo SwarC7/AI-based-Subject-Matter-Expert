@@ -12,7 +12,23 @@ rag_pipeline/artifacts/**
 __pycache__/
 *.ipynb_checkpoints
 
-# large binaries
+# Conda environments
+new_environment.yml
+rag_environment.yml
+rag_project_environment.yml
+*.yml.conda
+
+
+# Keep the original environment.yml but ignore changes to it if needed
+# environment.yml
+frontend/node_modules/
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# Large binaries
 *.pdf
 *.pptx
 *.docx
