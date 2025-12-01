@@ -1,14 +1,5 @@
-# Major Project - Team Sisyphus
-- **Pratyush Jena** (2022111016, pratyush.jena@research.iiit.ac.in)
-- **C Swaroop** (2022101114, swaroop.c@students.iiit.ac.in)
 
-## Work Contributions
-
-- **Pratyush Jena**: Data Collection and Organization, Embedding and Indexing, Document Generation and emailing pdf, Frontend
-- **Swaroop C**: Preprocessing and Chunking, RAG Retrieval, SME Capabilities, Agent Workflow, Guardrails, Prompting Strategies
-
-# Medical RAG Pipeline (Basics of Human Anatomy) - Post Mid-Evaluation
-
+# Medical RAG Pipeline (Basics of Human Anatomy) 
 A sophisticated Retrieval-Augmented Generation (RAG) system for undergraduate-level human Anatomy & Physiology content, based on OpenStax A&P 2e materials. Enhanced with conversational AI, advanced prompt engineering, session management, and comprehensive educational interfaces.
 
 ## Key Features
@@ -21,7 +12,7 @@ A sophisticated Retrieval-Augmented Generation (RAG) system for undergraduate-le
 - **Interactive hierarchical retrieval** — Zoom in/out through document structure
 - **Comprehensive evaluation** — Retrieval metrics across models and granularities
 - **Conversational AI** — Session-based interactions with context awareness
-- **Advanced prompt engineering** — Optimized prompts for various educational tasks
+- **Advanced prompt engineering** — Prompts for various educational tasks
 - **Multi-modal educational interfaces** — Chat, quiz, reasoning, explanation, and export features
 - **Profanity filtering** — Content moderation for safe educational use
 - **Entity resolution** — Coreference resolution and context enhancement
@@ -32,7 +23,7 @@ A sophisticated Retrieval-Augmented Generation (RAG) system for undergraduate-le
 ## Table of Contents
 
 1. [Project Goals](#project-goals)
-2. [Post-Mid Evaluation Enhancements](#post-mid-evaluation-enhancements)
+2. [Features](#features)
 3. [Pipeline Overview](#pipeline-overview)
    - [Step A: Collect & Organize Documents](#step-a-collect--organize-documents)
    - [Step B: Preprocess & Chunk](#step-b-preprocess--chunk)
@@ -40,7 +31,6 @@ A sophisticated Retrieval-Augmented Generation (RAG) system for undergraduate-le
    - [Step D: Retrieval & Evaluation](#step-d-retrieval--evaluation)
 4. [Advanced Features](#advanced-features)
    - [Conversational AI System](#conversational-ai-system)
-   - [Advanced Prompt Engineering](#advanced-prompt-engineering)
    - [Educational Interfaces](#educational-interfaces)
    - [Content Moderation](#content-moderation)
    - [Session Management](#session-management)
@@ -99,22 +89,16 @@ Systematic evaluation identifies optimal model-granularity combinations for diff
 
 ---
 
-## Post-Mid Evaluation Enhancements
-
-Since the mid-evaluation submission, the project has been significantly enhanced with advanced conversational AI capabilities, improved user interfaces, and robust safety features:
+## Features
 
 ### **Conversational AI System**
 - **State Management**: Persistent session-based conversations with context awareness
 - **Intent Detection**: Automatic classification of educational intents (research, explanation, quiz, reasoning)
 - **Agent Routing**: Dynamic selection of appropriate AI agents based on query type
-- **Conversation Planning**: Structured multi-step conversation workflows using LangGraph
 - **Context Enhancement**: Coreference resolution and pronoun handling for natural interactions
 
-### **Advanced Prompt Engineering**
-- **Optimized Prompts**: Domain-specific prompt templates for medical education
-- **Few-Shot Learning**: Example-based prompt optimization with adaptive templates
-- **Multi-Modal Output**: Specialized templates for different educational formats (quizzes, explanations, summaries)
-- **Continuous Improvement**: Performance-based prompt refinement and A/B testing
+
+
 
 ### **Multi-Modal Educational Interfaces**
 - **Chat Interface**: Natural language Q&A with context-aware responses
@@ -354,7 +338,7 @@ rag_pipeline/artifacts/eval/<timestamp>/
 
 ### Conversational AI System
 
-The system now includes a sophisticated conversational AI architecture built on LangGraph and LangChain:
+The system now includes a sophisticated conversational AI architecture built on LangChain:
 
 **Core Components:**
 - **Intent Detection:** Automatically identifies user intents (research, quiz, explanation, reasoning)
@@ -838,7 +822,7 @@ The system follows a modern microservices architecture with clear separation of 
 - **Session Management** — Persistent conversation states across page refreshes
 - **Multi-Modal Interfaces** — Separate components for each educational modality
 - **Real-time Feedback** — Loading states and error handling
-- **Responsive Design** — Mobile and desktop compatibility
+
 
 ### **Backend Architecture**
 
@@ -846,7 +830,6 @@ The system follows a modern microservices architecture with clear separation of 
 - **Python 3.10** — Core application logic
 - **FastAPI** — High-performance API framework with automatic documentation
 - **LangChain** — LLM orchestration and RAG components
-- **LangGraph** — Stateful conversational workflows
 - **FAISS** — Efficient vector similarity search
 - **Pydantic** — Data validation and serialization
 
