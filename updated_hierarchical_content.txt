@@ -1,0 +1,9 @@
+The hierarchical structure enables "zooming in" and "zooming out" functionality through parent-child relationships established during chunking. The system maintains three hierarchical levels of chunks to support different query types and information needs:
+
+\\textbf{g2048 (``large''):} Approximately 2048-token sections that represent broader conceptual units, suitable for retrieving overall topic information and comprehensive explanations
+
+\\textbf{g0512 (``medium''):} Approximately 512-token subsections that capture focused concepts within larger topics, appropriate for moderate detail queries
+
+\\textbf{g0128 (``small''):} Approximately 128-token paragraphs or fact units that contain specific pieces of information, ideal for detailed fact-finding queries
+
+The parent-child mappings support potential navigation between granularity levels, allowing deterministic traversal between different levels of detail. However, current endpoint implementations primarily use the g2048 level for efficiency, with direct FAISS retrieval rather than hierarchical navigation. The architecture supports routing queries to different granularity levels based on specific needs, though most endpoints use the single granularity approach for simplicity.

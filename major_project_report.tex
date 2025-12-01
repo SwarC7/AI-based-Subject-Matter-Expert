@@ -13,6 +13,7 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{tikz}
+\usetikzlibrary{positioning}
 \usepackage{float}
 \usepackage{listings}
 \usepackage{xcolor}
@@ -29,9 +30,9 @@
 
 \title{\textbf{Language Models and Agents Major Project Report} \\ 
 \vspace{0.5cm}
-\large Medical RAG Pipeline for Human Anatomy Education}
+\large }
 \author{C Swaroop, Pratyush Jena}
-\date{\today}
+\date{}
 
 \begin{document}
 
@@ -50,31 +51,357 @@ The domain of this project is \textbf{"Basics of Human Anatomy"} specifically ta
 
 The Subject Matter Expert system implements the following key capabilities:
 
-\textbf{1. Conversational Interaction}
+\textbf{1. Conversational Interaction:}
 The system provides conversational AI capabilities that allow students to engage in natural language discussions about anatomical concepts. The system maintains conversation context, processes user queries using RAG (Retrieval-Augmented Generation), and provides context-aware responses while preserving conversation history for continuity.
 
-\textbf{2. Quiz Generation}
+\textbf{2. Quiz Generation:}
 The system generates multiple-choice questions (MCQs) on specified anatomical topics. It retrieves relevant context from the knowledge base, formulates questions with four options each, identifies the correct answer with detailed explanations, and returns structured quiz content suitable for self-assessment and learning reinforcement.
 
-\textbf{3. Explanatory Content}
+\textbf{3. Explanatory Content:}
 The system provides comprehensive explanations of anatomical concepts tailored to different difficulty levels (beginner, intermediate, advanced). It structures responses with clear sections covering definitions, anatomical structures, physiological mechanisms, clinical significance, and therapeutic implications to ensure comprehensive understanding.
 
-\textbf{4. Multi-Step Reasoning}
-The system performs systematic academic reasoning for complex anatomical queries. It follows a structured approach that identifies main concepts, provides definitions, explains key points, and offers relevant examples - all while maintaining academic rigor appropriate for medical education.
+\textbf{4. Multi-Step Reasoning:}
+The system performs systematic academic reasoning for complex anatomical queries. It follows a structured approach that identifies main concepts, provides definitions, explains key points, and offers relevant examples --- all while maintaining academic rigor appropriate for medical education.
 
 \subsection{Justification for Selected Capabilities}
 
 These specific endpoint capabilities were chosen based on the pedagogical needs of medical education:
 
-\textbf{Quiz Generation} addresses the critical need for self-assessment in medical education. Medical students must regularly test their knowledge through MCQs similar to those used in standardized examinations, making this feature essential for study and review.
+\textbf{Quiz Generation:} Addresses the critical need for self-assessment in medical education. Medical students must regularly test their knowledge through MCQs similar to those used in standardized examinations, making this feature essential for study and review.
 
-\textbf{Conversational Chat} provides the flexibility for students to ask questions in natural language, seek clarification on complex topics, and engage in interactive learning that adapts to their immediate needs rather than following a fixed curriculum.
+\textbf{Conversational Chat:} Provides the flexibility for students to ask questions in natural language, seek clarification on complex topics, and engage in interactive learning that adapts to their immediate needs rather than following a fixed curriculum.
 
-\textbf{Explanatory Content} ensures students can access well-structured, comprehensive explanations of anatomical concepts at appropriate difficulty levels, supporting both initial learning and review activities.
+\textbf{Explanatory Content:} Ensures students can access well-structured, comprehensive explanations of anatomical concepts at appropriate difficulty levels, supporting both initial learning and review activities.
 
-\textbf{Multi-Step Reasoning} teaches systematic analytical thinking that medical students need to develop. It models the step-by-step approach required for understanding complex anatomical relationships and clinical applications.
+\textbf{Multi-Step Reasoning:} Teaches systematic analytical thinking that medical students need to develop. It models the step-by-step approach required for understanding complex anatomical relationships and clinical applications.
 
 These four core capabilities provide a comprehensive learning support system that addresses the fundamental activities medical students perform while studying human anatomy: seeking explanations, testing their knowledge through quizzes, exploring concepts through conversation, and developing analytical reasoning skills.
+
+\section{Setting Up, Running, and Using the System}
+
+\subsection{Prerequisites}
+
+Before setting up the system, ensure you have the following prerequisites installed:
+
+\begin{itemize}
+\item Python 3.8 or higher
+\item Node.js 14 or higher
+\item Git
+\item A virtual environment tool (conda or venv)
+\end{itemize}
+
+\subsection{Backend Setup}
+
+\textbf{1. Clone the Repository}
+
+\begin{verbatim}
+git clone <repository_url>
+cd <project_directory>
+\end{verbatim}
+
+\textbf{2. Create and Activate Virtual Environment}
+
+\begin{verbatim}
+# Using conda (recommended)
+conda env create -f environment.yml
+conda activate rag_py310
+
+# Or using venv
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -r rag_pipeline/requirements.txt
+\end{verbatim}
+
+\textbf{3. Configure Environment Variables}
+
+Create a \texttt{.env} file in the project root directory:
+
+\begin{verbatim}
+GOOGLE_API_KEY=your_google_api_key_here
+OPENAI_API_KEY=your_openai_api_key_here  # Optional if using OpenAI models
+EMAIL_ADDRESS=your_email@example.com    # For report functionality
+EMAIL_PASSWORD=your_app_password        # For sending reports
+SMTP_SERVER=smtp.gmail.com              # SMTP server address
+SMTP_PORT=587                           # SMTP port
+\end{verbatim}
+
+\textbf{4. Build the Knowledge Index}
+
+Before running the system, you need to build indexes for the anatomical knowledge base:
+
+\begin{verbatim}
+cd rag_pipeline
+python build_index.py
+\end{verbatim}
+
+This will:
+\begin{itemize}
+\item Load documents from \texttt{data/openstax\_full/exports/}
+\item Clean and deduplicate content
+\item Perform hierarchical chunking (g2048 $\rightarrow$ g0512 $\rightarrow$ g0128)
+\item Build FAISS indexes for each embedding model and granularity
+\item Save artifacts to \texttt{rag\_pipeline/artifacts/indexes/}
+\end{itemize}
+
+You can specify which embedding models to build:
+
+\begin{verbatim}
+python build_index.py --models mpnet,bge-b  # Build only specific models
+\end{verbatim}
+
+\subsection{Frontend Setup}
+
+\textbf{1. Navigate to Frontend Directory}
+
+\begin{verbatim}
+cd frontend
+\end{verbatim}
+
+\textbf{2. Install Frontend Dependencies}
+
+\begin{verbatim}
+npm install
+\end{verbatim}
+
+\textbf{3. Configure Frontend Environment}
+
+Create a \texttt{.env} file in the frontend directory:
+
+\begin{verbatim}
+REACT_APP_API_URL=http://localhost:8000  # Points to your backend API
+\end{verbatim}
+
+\subsection{Running the System}
+
+\textbf{1. Start the Backend Server}
+
+In the project root directory:
+
+\begin{verbatim}
+cd rag_pipeline
+uvicorn server.main_api:app --host 0.0.0.0 --port 8000 --reload
+\end{verbatim}
+
+The backend API will start on \texttt{http://localhost:8000}
+
+\textbf{2. Start the Frontend Application}
+
+In a new terminal window, navigate to the frontend directory:
+
+\begin{verbatim}
+cd frontend
+npm start
+\end{verbatim}
+
+The frontend application will start on \texttt{http://localhost:3000}
+
+\textbf{3. Access the Application}
+
+Open your browser and navigate to \texttt{http://localhost:3000} to access the web interface.
+
+\subsection{API Usage Examples}
+
+\textbf{1. Chat Endpoint}
+
+\textbf{Endpoint:} \texttt{POST /chat/}
+
+\begin{verbatim}
+curl -X POST http://localhost:8000/chat/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "Explain how the heart pumps blood",
+    "session_id": "session123"
+  }'
+\end{verbatim}
+
+\textbf{Response:}
+\begin{verbatim}
+{
+  "query": "Explain how the heart pumps blood",
+  "response": "The heart pumps blood through...",
+  "session_id": "session123",
+  "intent": "explanation",
+  "agent_used": "research",
+  "sources": [...],
+  "context_used": [...]
+}
+\end{verbatim}
+
+\textbf{2. Quiz Generation}
+
+\textbf{Endpoint:} \texttt{POST /quiz/}
+
+\begin{verbatim}
+curl -X POST http://localhost:8000/quiz/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "topic": "cardiac cycle",
+    "num_questions": 5,
+    "session_id": "session123"
+  }'
+\end{verbatim}
+
+\textbf{Response:}
+\begin{verbatim}
+{
+  "topic": "cardiac cycle",
+  "questions": [
+    {
+      "question": "What happens during systole?",
+      "options": ["A) Heart chambers fill", "B) Heart chambers contract", ...],
+      "correct_option": "B",
+      "explanation": "During systole, the heart chambers contract..."
+    }
+  ],
+  "sources": [...],
+  "context_used": [...]
+}
+\end{verbatim}
+
+\textbf{3. Explanation Endpoint}
+
+\textbf{Endpoint:} \texttt{POST /explain/}
+
+\begin{verbatim}
+curl -X POST http://localhost:8000/explain/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "topic": "respiratory system",
+    "difficulty": "intermediate",
+    "session_id": "session123"
+  }'
+\end{verbatim}
+
+\textbf{Response:}
+\begin{verbatim}
+{
+  "topic": "respiratory system",
+  "content": "The respiratory system includes...",
+  "difficulty": "intermediate",
+  "sources": [...],
+  "context_used": [...]
+}
+\end{verbatim}
+
+\textbf{4. Reasoning Endpoint}
+
+\textbf{Endpoint:} \texttt{POST /reasoning/}
+
+\begin{verbatim}
+curl -X POST http://localhost:8000/reasoning/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "How does gas exchange occur in the lungs?",
+    "session_id": "session123"
+  }'
+\end{verbatim}
+
+\textbf{Response:}
+\begin{verbatim}
+{
+  "query": "How does gas exchange occur in the lungs?",
+  "reasoning_depth": "basic",
+  "response": "Gas exchange occurs...",
+  "reasoning_steps": [...],
+  "sources": [...],
+  "context_used": [...]
+}
+\end{verbatim}
+
+\textbf{5. Report Generation}
+
+\textbf{Endpoint:} \texttt{POST /report/}
+
+\begin{verbatim}
+curl -X POST http://localhost:8000/report/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "session123",
+    "email": "student@example.com"
+  }'
+\end{verbatim}
+
+\textbf{Response:}
+\begin{verbatim}
+{
+  "topic": "Session session123",
+  "summary": "Conversation report compiled successfully...",
+  "email_sent": true,
+  "message": "Report sent to student@example.com",
+  "context_used": [...]
+}
+\end{verbatim}
+
+\subsection{Using the Frontend Application}
+
+\textbf{Session Management:}
+\begin{enumerate}
+\item Visit \texttt{http://localhost:3000}
+\item A session will be automatically created
+\item Your session persists across the learning session
+\end{enumerate}
+
+\textbf{Chat Interface:}
+\begin{enumerate}
+\item Navigate to the ``Chat'' tab
+\item Ask questions about anatomical topics
+\item Receive detailed responses with sources
+\end{enumerate}
+
+\textbf{Quiz Generation:}
+\begin{enumerate}
+\item Navigate to the ``Quiz'' tab
+\item Enter the topic you'd like to be quizzed on
+\item Receive multiple-choice questions with explanations
+\end{enumerate}
+
+\textbf{Explanation Feature:}
+\begin{enumerate}
+\item Navigate to the ``Explain'' tab
+\item Enter the topic you'd like to understand
+\item Receive structured explanations at your chosen difficulty level
+\end{enumerate}
+
+\textbf{Multi-Step Reasoning:}
+\begin{enumerate}
+\item Navigate to the ``Reasoning'' tab
+\item Ask complex anatomical questions
+\item Receive step-by-step explanations
+\end{enumerate}
+
+\textbf{Export Functionality:}
+\begin{enumerate}
+\item Navigate to the ``Export PDF'' tab
+\item Enter your email address
+\item Receive a PDF summary of your conversation history
+\end{enumerate}
+
+\subsection{Troubleshooting}
+
+\textbf{Common Issues}
+
+\begin{enumerate}
+\item \textbf{Index Not Built}: If you get errors about missing indexes, run \texttt{python build\_index.py} in the \texttt{rag\_pipeline} directory.
+
+\item \textbf{API Connection}: Ensure the backend server is running on \texttt{http://localhost:8000} and frontend is configured to connect to it.
+
+\item \textbf{Embedding Model Issues}: If encountering embedding errors, check that the specified models are properly downloaded and accessible.
+
+\item \textbf{Memory Issues}: During indexing, large documents may cause memory issues. Adjust chunk sizes in \texttt{config.py} if needed.
+\end{enumerate}
+
+\textbf{Environment Configuration Notes}
+\begin{itemize}
+\item The system supports multiple embedding models (MPNet, BGE-small, BGE-base, E5)
+\item Different granularities are available (g2048, g0512, g0128)
+\item The frontend and backend communicate through the REST API
+\item Conversation history is preserved through session management
+\item All user inputs are sanitized for safety and appropriateness
+\end{itemize}
+
+\textbf{Data Structure}
+
+The system expects data in the \texttt{data/openstax\_full/exports/} directory in multiple formats (PDF, DOCX, PPTX, MD, TXT) with corresponding \texttt{.meta.json} sidecar files containing metadata. The \texttt{build\_index.py} script will process these files and create the necessary indexes for retrieval.
 
 \section{Data Collection \& Organization}
 
@@ -124,7 +451,6 @@ To meet the requirements of supporting heterogeneous sources (PDF, DOCX, PPTX, M
 
 For every exported file, a sidecar \texttt{.meta.json} file was generated containing structured metadata including:
 \begin{itemize}
-  
 \item Title of the section
 \item Subject classification (e.g., cardiovascular, nervous system)
 \item Chapter number and section
@@ -230,11 +556,17 @@ The system maintains three hierarchical levels of chunks to support different qu
 \item \textbf{g0128 (``small'')}: Approximately 128-token paragraphs or fact units that contain specific pieces of information, ideal for detailed fact-finding queries
 \end{itemize}
 
-The hierarchical structure enables sophisticated navigation with ``zooming in'' and ``zooming out'' functionality, as demonstrated by the \texttt{hierarchical\_prompt.py} tool. This allows users to start with a broad overview (g2048) and progressively focus on more specific details (g0512, then g0128) when zooming in, or to move from detailed information to broader contextual information when zooming out.
 
-The parent-child relationships established during chunking support this hierarchical navigation, allowing deterministic traversal between different levels of detail. Currently, the primary RAG generation system uses the single granularity approach for simplicity (typically retrieving from g2048 level), though the system can be extended to utilize hierarchical retrieval with navigation between levels based on user needs. This would allow for more sophisticated interactions where users could dynamically adjust the level of detail based on their specific learning objectives. While the current endpoint implementations primarily utilize the g2048 level for efficiency, the architecture supports routing queries to different granularity levels based on specific needs, such as using g0128 for detailed fact-finding queries or g2048 for comprehensive topic overviews.
 
-The hierarchical chunking approach was chosen to support both detailed information retrieval and broader conceptual understanding, reflecting the natural structure of educational content where students often need to understand both specific facts and their relationship to larger concepts.
+The hierarchical structure enables ``zooming in'' and ``zooming out'' functionality through parent-child relationships established during chunking. The system maintains three hierarchical levels of chunks to support different query types and information needs:
+
+\textbf{g2048 (``large''):} Approximately 2048-token sections that represent broader conceptual units, suitable for retrieving overall topic information and comprehensive explanations
+
+\textbf{g0512 (``medium''):} Approximately 512-token subsections that capture focused concepts within larger topics, appropriate for moderate detail queries
+
+\textbf{g0128 (``small''):} Approximately 128-token paragraphs or fact units that contain specific pieces of information, ideal for detailed fact-finding queries
+
+The parent-child mappings support potential navigation between granularity levels, allowing deterministic traversal between different levels of detail. However, current endpoint implementations primarily use the g2048 level for efficiency, with direct FAISS retrieval rather than hierarchical navigation. The architecture supports routing queries to different granularity levels based on specific needs, though most endpoints use the single granularity approach for simplicity.
 
 \section{Embeddings \& Indexing}
 
@@ -284,11 +616,7 @@ The system implements a sophisticated reranking approach to improve retrieval qu
 
 This reranking approach improves the relevance of retrieved results by considering the interaction between query and document content in more detail than simple embedding similarity, while still leveraging the efficiency of vector search for the initial candidate selection.
 
-\subsection{Scalability Considerations}
 
-While the current implementation stores indexes locally using FAISS, the architecture is designed to support scaling to cloud-based solutions such as Pinecone, Weaviate, or other managed vector database services. The modular design of the retriever components allows for easy substitution of the underlying storage and retrieval mechanisms without changing the higher-level application logic.
-
-The multiple model and granularity approach enables systematic performance evaluation and the ability to select the most appropriate combination for specific query types or user needs. The separation of indexes by granularity allows for better control at query time: broad/system-level queries can be directed to g2048 indexes, while specific factual queries can leverage the g0128 indexes for more precise information retrieval.
 
 \section{RAG Retrieval}
 
@@ -296,7 +624,7 @@ The multiple model and granularity approach enables systematic performance evalu
 
 The retrieval system primarily utilizes the BGE-base embedding model (\texttt{BAAI/bge-base-en-v1.5}) for its retrieval operations, though the system architecture supports multiple embedding models. The choice of BGE-base provides a good balance between performance and computational efficiency for the anatomical knowledge base.
 
-\subsection{Dense + Hybrid Retrieval Approach}
+\subsection{Dense \& Hybrid Retrieval Approach}
 
 The system implements a hybrid retrieval approach that combines dense vector similarity with cross-encoder reranking to ensure high-quality results. The retrieval flow can be described as follows:
 
@@ -322,24 +650,23 @@ In a typical interaction, when a student asks a question about ``cardiac cycle m
 
 \begin{enumerate}
 \item The query ``cardiac cycle mechanisms'' is embedded using the BGE-base model into a high-dimensional vector representation
-\item The dense vector is used to search the g0512 FAISS index (512-token chunks), returning the 20 most semantically similar chunks related to cardiac physiology
+\item The dense vector is used to search the g2048 FAISS index (2048-token chunks), returning the 20 most semantically similar chunks related to cardiac physiology
 \item The cross-encoder reranking model evaluates each of the 20 query-document pairs, re-scoring them based on detailed interaction between the query and document content
 \item The system calculates final scores by combining the original vector similarity (30\%) with reranking scores (70\%)
 \item The top 5 results are returned, typically including chunks covering the phases of the cardiac cycle, systole/diastole mechanisms, and related physiological concepts
 \item These top-ranked results are then passed to the generation component to create a comprehensive response for the student
 \end{enumerate}
 
-This retrieval flow ensures that the most semantically relevant and contextually appropriate information from the anatomy knowledge base is retrieved for each query, while maintaining efficient processing times through the hybrid dense-search and reranking approach. The combination of vector similarity and cross-encoder reranking provides both the speed of vector search and the precision of interaction-based relevance modeling.
+This retrieval flow ensures that the most semantically relevant and contextually appropriate information from the anatomy knowledge base is retrieved for each query, while maintaining efficient processing times through the hybrid dense-search and reranking approach. The combination of vector similarity and cross-encoder reranking provides both the speed of vector search and the precision of relevance.
 
 \section{SME Capabilities}
 
-\subsection{Question and Answer Accuracy}
+\subsection{Question and Answer}
 
-The SME system demonstrates high accuracy in responding to anatomical queries through its robust RAG pipeline. The system maintains accuracy by retrieving contextually relevant information from the knowledge base before generating responses. The hybrid retrieval approach, combining dense search with cross-encoder reranking, ensures that the most relevant anatomical information is provided to the generation component. The system's accuracy is further enhanced by:
+The system retrieves contextually relevant information from the knowledge base before generating responses. The hybrid retrieval approach, combining dense search with cross-encoder reranking, ensures that the most relevant anatomical information is provided to the generation component. The system's performance is further enhanced by:
 
 \begin{itemize}
 \item Context-aware retrieval that matches query intent to appropriate content granularity (e.g., system-level concepts vs. specific facts)
-\item Multi-source verification through top-K retrieved chunks to ensure comprehensive and accurate responses
 \item Integration of metadata to provide source attribution and verify information quality
 \end{itemize}
 
@@ -374,11 +701,10 @@ The SME system implements several specialized capabilities tailored to medical e
 
 \textbf{Interactive Assessment}: The quiz generation capability creates high-quality MCQs that test both basic knowledge and application of anatomical concepts. Questions are generated based on retrieved context to ensure accuracy and relevance to the specific topic requested.
 
-\textbf{Multi-Modal Learning Support}: The system provides different types of content delivery (textual explanations, quiz questions, structured reasoning) to accommodate different learning preferences and educational activities that medical students engage in.
 
 \textbf{Safety and Appropriateness}: All generated content undergoes safety filtering to ensure appropriate educational content, with profanity detection and content moderation to maintain professional standards suitable for medical education.
 
-The quality of generated content is maintained through the use of authoritative source material from OpenStax Anatomy \& Physiology 2e, ensuring that all explanations and quiz content is grounded in validated medical knowledge. The system consistently delivers relevant, accurate, and pedagogically appropriate responses that support the learning objectives of undergraduate medical students studying human anatomy.
+
 
 \section{Agent Workflow \& Tools}
 
@@ -418,15 +744,11 @@ The system maintains conversation context through a sophisticated session-based 
 
 \textbf{Context Injection}: For follow-up queries, the system extracts the last 5 messages from the session's conversation history and formats them as ``Recent conversation:\nUser: [content]\nAssistant: [content]\n...'' to inject into the prompt. This ensures the LLM has awareness of recent interactions when generating responses.
 
-\textbf{Conversation Continuity}: The system implements context-aware query processing through the context_aware utility in the chat endpoint, which enhances user queries with conversation history to maintain topic continuity. Additionally, the RAG agent uses entity resolution from the entity_resolver module to handle pronouns and coreferences, leveraging the AgentState's message queue. The AgentState tracks conversation flow with metadata including current intent, next agent routing decisions, retrieved context, and accumulated tool results. For example, if a user says ``I don't understand this'' after an explanation, the system resolves ``this'' to the previous explanation content using coreference resolution techniques.
+\textbf{Conversation Continuity}: The system implements context-aware query processing through the \texttt{context\_aware} utility in the chat endpoint, which enhances user queries with conversation history to maintain topic continuity. Additionally, the RAG agent uses entity resolution from the \texttt{entity\_resolver} module to handle pronouns and coreferences, leveraging the \texttt{AgentState}'s message queue. The \texttt{AgentState} tracks conversation flow with metadata including current intent, next agent routing decisions, retrieved context, and accumulated tool results. For example, if a user says ``I don't understand this'' after an explanation, the system resolves ``this'' to the previous explanation content using coreference resolution techniques.
 
-\textbf{Session Persistence}: Each API call can include a session_id that maintains the conversation state across multiple requests. The system updates session access time on each interaction and persists the complete AgentState with all messages, allowing seamless continuation of conversations.
+\textbf{Session Persistence}: Each API call can include a \texttt{session\_id} that maintains the conversation state across multiple requests. The system updates session access time on each interaction and persists the complete \texttt{AgentState} with all messages, allowing seamless continuation of conversations.
 
-\textbf{Context Propagation}: The context_used field in API responses returns the conversation history used to generate the response, allowing the frontend to maintain consistent context and enabling proper tracking of conversation flow across client-server interactions. The sophisticated context-aware query processing using build_context_aware_query is implemented only in the chat endpoint, where it enhances user queries with conversation history to maintain topic continuity. Other endpoints (quiz, reasoning, explain, report) include conversation history in the response for consistency but do not implement the sophisticated context-aware query processing.
-
-\subsection{Tool Selection}
-
-The system primarily uses one core tool across all endpoints:
+\textbf{Context Propagation}: The \texttt{context\_used} field in API responses returns the conversation history used to generate the response, allowing the frontend to maintain consistent context and enabling proper tracking of conversation flow across client--server interactions. The sophisticated context-aware query processing using \texttt{build\_context\_aware\_query} is implemented only in the chat endpoint, where it enhances user queries with conversation history to maintain topic continuity. Other endpoints (quiz, reasoning, explain, report) include conversation history in the response for consistency but do not implement the sophisticated context-aware query processing.
 
 \textbf{Hybrid Retriever}: The combination of FAISS vector search and cross-encoder reranking serves as the primary knowledge access tool for all functionality. Different endpoints simply format the retrieved information differently based on their specific purpose.
 
@@ -590,372 +912,22 @@ Respond in JSON format with:
 \end{verbatim}
 
 The intent detection system determines the following components:
-- \textbf{Primary Intent}: The main purpose or category of the user's message (question, explanation, quiz, etc.)
-- \textbf{Confidence}: A numeric score (0.0-1.0) indicating how certain the system is about the detected intent
-- \textbf{Secondary Intents}: Additional possible interpretations of the user's message besides the primary intent
-- \textbf{Extracted Entities}: Specific topics, subjects, or concepts mentioned in the user's message that may be relevant for processing
+\begin{itemize}
+\item \textbf{Primary Intent}: The main purpose or category of the user's message (question, explanation, quiz, etc.)
+\item \textbf{Confidence}: A numeric score (0.0--1.0) indicating how certain the system is about the detected intent
+\item \textbf{Secondary Intents}: Additional possible interpretations of the user's message besides the primary intent
+\item \textbf{Extracted Entities}: Specific topics, subjects, or concepts mentioned in the user's message that may be relevant for processing
+\end{itemize}
 
-This intent detection is used specifically by the /chat endpoint through the conversational workflow to determine which specialized agent should handle the user's request. The system includes three main specialized agents:
+This intent detection is used specifically by the /chat endpoint through the conversational workflow to determine which specialized agent should handle the user's request. The system includes two main specialized agents:
 
-\textbf{Research Agent}: Handles information retrieval and RAG operations by using the existing RAG agent for document retrieval and question answering. It processes queries with context-aware processing, handles follow-up clarification requests (e.g., "I didn't understand" or "explain again"), and maintains conversation history for context-aware responses. The agent retrieves relevant information from the knowledge base and provides accurate answers based on the available context.
+\textbf{Research Agent}: Handles information retrieval and RAG operations by using the existing RAG agent for document retrieval and question answering. It processes queries with context-aware processing, handles follow-up clarification requests (e.g., ``I didn't understand'' or ``explain again''), and maintains conversation history for context-aware responses. The agent retrieves relevant information from the knowledge base and provides accurate answers based on the available context.
 
 \textbf{Teaching Agent}: Handles educational explanations and tutoring by providing structured, pedagogically appropriate responses. It leverages the RAG system for accurate content retrieval while focusing on educational delivery and student comprehension. Like the research agent, it handles follow-up requests for clarification and provides context-aware explanations tailored to enhance learning.
 
-\textbf{Planning Agent}: Creates learning plans and study paths by generating structured curricula with defined steps, objectives, and learning sequences. It develops comprehensive learning pathways with introduction, main concepts, examples, practice components, and review sections to support systematic learning.
 
-Each agent specializes in different aspects of the educational experience, enabling the /chat endpoint to provide comprehensive support across various learning activities. The other endpoints (/quiz, /explain, /reason) bypass this intent detection and go directly to their specialized functionality.
 
-\subsection{Context Integration Prompts}
-
-When maintaining conversation history, the system uses contextual templates that include recent exchanges in a structured format to maintain continuity and provide responses that build upon previous interactions.
-
-\section{Setting Up, Running, and Using the System}
-
-\subsection{Prerequisites}
-
-Before setting up the system, ensure you have the following prerequisites installed:
-
-\begin{itemize}
-\item Python 3.8 or higher
-\item Node.js 14 or higher
-\item Git
-\item A virtual environment tool (conda or venv)
-\end{itemize}
-
-\subsection{Backend Setup}
-
-\textbf{1. Clone the Repository}
-
-\begin{verbatim}
-git clone <repository_url>
-cd <project_directory>
-\end{verbatim}
-
-\textbf{2. Create and Activate Virtual Environment}
-
-\begin{verbatim}
-# Using conda (recommended)
-conda env create -f environment.yml
-conda activate rag_py310
-
-# Or using venv
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r rag_pipeline/requirements.txt
-\end{verbatim}
-
-\textbf{3. Configure Environment Variables}
-
-Create a \texttt{.env} file in the project root directory:
-
-\begin{verbatim}
-GOOGLE_API_KEY=your_google_api_key_here
-OPENAI_API_KEY=your_openai_api_key_here  # Optional if using OpenAI models
-EMAIL_ADDRESS=your_email@example.com    # For report functionality
-EMAIL_PASSWORD=your_app_password        # For sending reports
-SMTP_SERVER=smtp.gmail.com              # SMTP server address
-SMTP_PORT=587                           # SMTP port
-\end{verbatim}
-
-\textbf{4. Build the Knowledge Index}
-
-Before running the system, you need to build indexes for the anatomical knowledge base:
-
-\begin{verbatim}
-cd rag_pipeline
-python build_index.py
-\end{verbatim}
-
-This will:
-\begin{itemize}
-\item Load documents from \texttt{data/openstax\_full/exports/}
-\item Clean and deduplicate content
-\item Perform hierarchical chunking (g2048 $\rightarrow$ g0512 $\rightarrow$ g0128)
-\item Build FAISS indexes for each embedding model and granularity
-\item Save artifacts to \texttt{rag\_pipeline/artifacts/indexes/}
-\end{itemize}
-
-You can specify which embedding models to build:
-
-\begin{verbatim}
-python build_index.py --models mpnet,bge-b  # Build only specific models
-\end{verbatim}
-
-\subsection{Frontend Setup}
-
-\textbf{1. Navigate to Frontend Directory}
-
-\begin{verbatim}
-cd frontend
-\end{verbatim}
-
-\textbf{2. Install Frontend Dependencies}
-
-\begin{verbatim}
-npm install
-\end{verbatim}
-
-\textbf{3. Configure Frontend Environment}
-
-Create a \texttt{.env} file in the frontend directory:
-
-\begin{verbatim}
-REACT_APP_API_URL=http://localhost:8000  # Points to your backend API
-\end{verbatim}
-
-\subsection{Running the System}
-
-\textbf{1. Start the Backend Server}
-
-In the project root directory:
-
-\begin{verbatim}
-cd rag_pipeline
-uvicorn server.main_api:app --host 0.0.0.0 --port 8000 --reload
-\end{verbatim}
-
-The backend API will start on \texttt{http://localhost:8000}
-
-\textbf{2. Start the Frontend Application}
-
-In a new terminal window, navigate to the frontend directory:
-
-\begin{verbatim}
-cd frontend
-npm start
-\end{verbatim}
-
-The frontend application will start on \texttt{http://localhost:3000}
-
-\textbf{3. Access the Application}
-
-Open your browser and navigate to \texttt{http://localhost:3000} to access the web interface.
-
-\subsection{API Usage Examples}
-
-\textbf{1. Session Management}
-
-\textbf{Endpoint:} \texttt{POST /chat/new\_session}
-
-Create a new session for conversation management:
-
-\begin{verbatim}
-curl -X POST http://localhost:8000/chat/new_session \
-  -H "Content-Type: application/json"
-\end{verbatim}
-
-\textbf{Response:}
-\begin{verbatim}
-{
-  "session_id": "session_abc123def456_170XXXXXX"
-}
-\end{verbatim}
-
-\textbf{2. Chat Endpoint}
-
-\textbf{Endpoint:} \texttt{POST /chat/}
-
-\begin{verbatim}
-curl -X POST http://localhost:8000/chat/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "Explain how the heart pumps blood",
-    "session_id": "session_abc123def456_170XXXXXX"
-  }'
-\end{verbatim}
-
-\textbf{Response:}
-\begin{verbatim}
-{
-  "query": "Explain how the heart pumps blood",
-  "response": "The heart pumps blood through...",
-  "session_id": "session123",
-  "intent": "explanation",
-  "agent_used": "research",
-  "sources": [...],
-  "context_used": [...]
-}
-\end{verbatim}
-
-\textbf{2. Quiz Generation}
-
-\textbf{Endpoint:} \texttt{POST /quiz/}
-
-\begin{verbatim}
-curl -X POST http://localhost:8000/quiz/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "topic": "cardiac cycle",
-    "num_questions": 5,
-    "session_id": "session123"
-  }'
-\end{verbatim}
-
-\textbf{Response:}
-\begin{verbatim}
-{
-  "topic": "cardiac cycle",
-  "questions": [
-    {
-      "question": "What happens during systole?",
-      "options": ["A) Heart chambers fill", "B) Heart chambers contract", ...],
-      "correct_option": "B",
-      "explanation": "During systole, the heart chambers contract..."
-    }
-  ],
-  "sources": [...],
-  "context_used": [...]
-}
-\end{verbatim}
-
-\textbf{3. Explanation Endpoint}
-
-\textbf{Endpoint:} \texttt{POST /explain/}
-
-\begin{verbatim}
-curl -X POST http://localhost:8000/explain/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "topic": "respiratory system",
-    "difficulty": "intermediate",
-    "session_id": "session123"
-  }'
-\end{verbatim}
-
-\textbf{Response:}
-\begin{verbatim}
-{
-  "topic": "respiratory system",
-  "content": "The respiratory system includes...",
-  "difficulty": "intermediate",
-  "sources": [...],
-  "context_used": [...]
-}
-\end{verbatim}
-
-\textbf{4. Reasoning Endpoint}
-
-\textbf{Endpoint:} \texttt{POST /reasoning/}
-
-\begin{verbatim}
-curl -X POST http://localhost:8000/reasoning/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "How does gas exchange occur in the lungs?",
-    "session_id": "session123"
-  }'
-\end{verbatim}
-
-\textbf{Response:}
-\begin{verbatim}
-{
-  "query": "How does gas exchange occur in the lungs?",
-  "reasoning_depth": "basic",
-  "response": "Gas exchange occurs...",
-  "reasoning_steps": [...],
-  "sources": [...],
-  "context_used": [...]
-}
-\end{verbatim}
-
-\textbf{5. Report Generation}
-
-\textbf{Endpoint:} \texttt{POST /report/}
-
-\begin{verbatim}
-curl -X POST http://localhost:8000/report/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "session_id": "session123",
-    "email": "student@example.com"
-  }'
-\end{verbatim}
-
-\textbf{Response:}
-\begin{verbatim}
-{
-  "topic": "Session session123",
-  "summary": "Conversation report compiled successfully...",
-  "email_sent": true,
-  "message": "Report sent to student@example.com",
-  "context_used": [...]
-}
-\end{verbatim}
-
-\subsection{Using the Frontend Application}
-
-\textbf{Session Management}
-\begin{enumerate}
-\item Visit \texttt{http://localhost:3000}
-\item A session will be automatically created
-\item Your session persists across the learning session
-\end{enumerate}
-
-\textbf{Chat Interface}
-\begin{enumerate}
-\item Navigate to the "Chat" tab
-\item Ask questions about anatomical topics
-\item Receive detailed responses with sources
-\end{enumerate}
-
-\textbf{Quiz Generation}
-\begin{enumerate}
-\item Navigate to the "Quiz" tab
-\item Enter the topic you'd like to be quizzed on
-\item Receive multiple-choice questions with explanations
-\end{enumerate}
-
-\textbf{Explanation Feature}
-\begin{enumerate}
-\item Navigate to the "Explain" tab
-\item Enter the topic you'd like to understand
-\item Receive structured explanations at your chosen difficulty level
-\end{enumerate}
-
-\textbf{Multi-Step Reasoning}
-\begin{enumerate}
-\item Navigate to the "Reasoning" tab
-\item Ask complex anatomical questions
-\item Receive step-by-step explanations
-\end{enumerate}
-
-\textbf{Export Functionality}
-\begin{enumerate}
-\item Navigate to the "Export PDF" tab
-\item Enter your email address
-\item Receive a PDF summary of your conversation history
-\end{enumerate}
-
-\subsection{Troubleshooting}
-
-\textbf{Common Issues}
-
-\begin{enumerate}
-\item \textbf{Index Not Built}: If you get errors about missing indexes, run \texttt{python build\_index.py} in the \texttt{rag\_pipeline} directory.
-
-\item \textbf{API Connection}: Ensure the backend server is running on \texttt{http://localhost:8000} and frontend is configured to connect to it.
-
-\item \textbf{Embedding Model Issues}: If encountering embedding errors, check that the specified models are properly downloaded and accessible.
-
-\item \textbf{Memory Issues}: During indexing, large documents may cause memory issues. Adjust chunk sizes in \texttt{config.py} if needed.
-\end{enumerate}
-
-\textbf{Environment Configuration Notes}
-\begin{itemize}
-\item The system supports multiple embedding models (MPNet, BGE-small, BGE-base, E5)
-\item Different granularities are available (g2048, g0512, g0128)
-\item The frontend and backend communicate through the REST API
-\item Conversation history is preserved through session management
-\item All user inputs are sanitized for safety and appropriateness
-\end{itemize}
-
-\textbf{Data Structure}
-
-The system expects data in the \texttt{data/openstax\_full/exports/} directory in multiple formats (PDF, DOCX, PPTX, MD, TXT) with corresponding \texttt{.meta.json} sidecar files containing metadata. The \texttt{build\_index.py} script will process these files and create the necessary indexes for retrieval.
-
-\subsection{Prompt Evaluation and Optimization}
-
-The system maintains extensive monitoring and optimization capabilities through the observation system, tracking prompt performance, user satisfaction, response quality, and continuously improving prompt effectiveness based on real usage data. The prompting strategy ensures that each interaction is guided by domain-appropriate instructions that maintain educational quality while adapting to specific user needs and contexts.
+Each agent specializes in different aspects of the educational experience, enabling the /chat endpoint to provide targeted support based on user intent. The other endpoints (/quiz, /explain, /reason) bypass this intent detection and go directly to their specialized functionality using direct retrieval approaches.
 
 \section{Document Generation \& Email}
 
@@ -984,7 +956,7 @@ The system includes automated email delivery functionality that sends the genera
 \item System confirms successful delivery or reports any email transmission failures
 \end{enumerate}
 
-The email system includes proper error handling for cases where email configuration is incomplete, with appropriate fallback messages to inform the user. All email functionality is handled through secure SMTP configuration with proper authentication, ensuring that conversation data is transmitted safely to authorized recipients.
+ All email functionality is handled through secure SMTP configuration with proper authentication, ensuring that conversation data is transmitted safely to authorized recipients.
 
 \section{System Architecture \& APIs}
 
@@ -1016,28 +988,61 @@ Manages conversation session state, providing session information and deletion c
 
 \textbf{\texttt{POST /chat/new\_session}}
 Creates new conversation sessions with proper session IDs for tracking and maintaining conversation context across multiple interactions.
-
 \subsection{Architecture Diagram}
 
-\begin{tikzpicture}[node distance=2cm]
-\tikzstyle{every node}=[font=\small]
-\node (frontend) [rectangle, draw, fill=blue!20] {Frontend UI (React App)};
-\node (gateway) [rectangle, draw, fill=green!20, below of=frontend] {API Gateway (FastAPI)};
-\node (chat) [rectangle, draw, fill=yellow!20, below left of=gateway] {Chat Agent};
-\node (quiz) [rectangle, draw, fill=yellow!20, below of=gateway] {Quiz Agent};
-\node (explain) [rectangle, draw, fill=yellow!20, below right of=gateway] {Explain Agent};
-\node (retrieval) [rectangle, draw, fill=orange!20, below=3cm of gateway] {Hybrid Retrieval (FAISS + Cross-Encoder)};
-\node (knowledge) [rectangle, draw, fill=red!20, below=4cm of retrieval] {Knowledge Base (Multi-Format Content)};
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    every node/.style={
+        draw,
+        rounded corners,
+        minimum width=2.4cm,
+        minimum height=0.8cm,
+        font=\small,
+        align=center
+    },
+    frontend/.style={fill=blue!20},
+    kb/.style={fill=red!20},
+    api/.style={fill=green!20},
+    endpoint/.style={fill=orange!20},
+    agent/.style={fill=yellow!20}
+]
 
-\draw[->] (frontend) -- (gateway);
-\draw[->] (gateway) -- (chat);
-\draw[->] (gateway) -- (quiz);
-\draw[->] (gateway) -- (explain);
-\draw[->] (chat) -- (retrieval);
-\draw[->] (quiz) -- (retrieval);
-\draw[->] (explain) -- (retrieval);
-\draw[->] (retrieval) -- (knowledge);
+% Top stack
+\node[frontend] (frontend) {Frontend UI\\(React App)};
+\node[api,      below=1.2cm of frontend] (api) {API Gateway\\(FastAPI)};
+\node[kb,       below=1.2cm of api]      (kb) {Knowledge Base\\(Multi-Format Content)};
+
+% Orange endpoints: one clean horizontal row, all fed by KB
+\node[endpoint, below=1.4cm of kb]              (chat_endpoint)      {Chat\\Endpoint};
+\node[endpoint, left=of chat_endpoint]         (quiz_endpoint)      {Quiz\\Endpoint};
+\node[endpoint, left=of quiz_endpoint]         (report_endpoint)    {Report\\Endpoint};
+\node[endpoint, right=of chat_endpoint]        (explain_endpoint)   {Explain\\Endpoint};
+\node[endpoint, right=of explain_endpoint]     (reasoning_endpoint) {Reasoning\\Endpoint};
+
+% Internal agents within Chat Endpoint (no Quiz Agent now)
+\node[agent, below left=1.1cm and 0.7cm of chat_endpoint]  (teaching_agent) {Teaching\\Agent};
+\node[agent, below right=1.1cm and 0.7cm of chat_endpoint] (research_agent) {Research\\Agent};
+
+% Connections: frontend -> API -> KB -> endpoints
+\draw[->] (frontend) -- (api);
+\draw[->] (api)      -- (kb);
+
+\draw[->] (kb) -- (report_endpoint);
+\draw[->] (kb) -- (quiz_endpoint);
+\draw[->] (kb) -- (chat_endpoint);
+\draw[->] (kb) -- (explain_endpoint);
+\draw[->] (kb) -- (reasoning_endpoint);
+
+% Internal connections within Chat
+\draw[->] (chat_endpoint) -- (teaching_agent);
+\draw[->] (chat_endpoint) -- (research_agent);
+
 \end{tikzpicture}
+\caption{Architecture of the Medical RAG pipeline showing endpoint structure and agent hierarchy. The Chat endpoint contains internal agents (Research, Teaching) that handle different intents, while other endpoints operate independently and all consume content from the central knowledge base.}
+\end{figure}
+
 
 \subsection{Component Architecture}
 
@@ -1056,13 +1061,7 @@ Specialized agents handle different educational capabilities (chat, quiz, explan
 \textbf{Presentation Layer}
 The React frontend provides intuitive interfaces for each capability with session management, loading states, and error handling to ensure smooth user experience.
 
-\subsection{Modular Design}
 
-The system follows a modular design with clear interfaces between components. The retrieval engine is decoupled from the API layer, allowing for independent scaling and optimization. The prompt management system provides flexibility for different educational approaches while maintaining consistent quality standards. The architecture supports horizontal scaling and can be extended with additional embedding models or content formats without affecting the core API structure.
-
-\subsection{API Design Principles}
-
-The APIs follow RESTful design principles with consistent response formats, proper error handling, and comprehensive input validation. Security measures include profanity filtering, input sanitization, and session-based conversation management. The system provides detailed metadata with each response including sources, confidence indicators, and context information for educational verification and transparency.
 
 \section{Bonus Features}
 
@@ -1070,27 +1069,20 @@ The APIs follow RESTful design principles with consistent response formats, prop
 
 The system implements multi-layered safety mechanisms to ensure appropriate educational content and prevent misuse:
 
-\textbf{Profanity Filtering System}
+\textbf{Profanity Filtering System:}
 A comprehensive profanity detection system monitors all user inputs and system responses using an extensive database of offensive terms including strong profanity, racial/ethnic slurs, offensive sexual terms, drug-related terms, and other inappropriate content. The system uses pattern matching with compiled regular expressions for efficient detection.
 
-\textbf{Input Validation and Sanitization}
-All API endpoints include input validation that checks for appropriate content before processing. The system implements both client-side and server-side validation to ensure that only educational content is processed, with automatic rejection of inappropriate queries.
+\textbf{Input Validation:}
+All API endpoints include input validation that checks for appropriate content before processing. The system implements  validation to ensure that only educational content is processed, with automatic rejection of inappropriate queries.
 
-\textbf{Content Moderation Logic}
+\textbf{Content Moderation Logic:}
 The guardrail system follows this decision flow:
 \begin{enumerate}
 \item User input is received by the API endpoint
 \item Input undergoes profanity detection using the comprehensive word list
 \item If profanity is detected, the system extracts the specific offensive terms found
-\item A sanitized response is generated indicating that the input contains inappropriate content
 \item The request is rejected with a 400 Bad Request HTTP response
 \item A detailed error message is returned to the user explaining which terms were problematic
 \end{enumerate}
-
-\textbf{Response Filtering}
-The system also monitors generated responses to ensure they maintain appropriate educational standards, preventing any inappropriate content from being returned to users.
-
-\textbf{Middleware Protection}
-Additional middleware ensures that profanity filtering is applied at the request level for complex input structures, recursively checking nested request bodies to catch inappropriate content in any field.
 
 \end{document}

@@ -1,10 +1,15 @@
 # Major Project - Team Sisyphus
-- Pratyush Jena
-- Swaroop C
+- **Pratyush Jena** (2022111016, pratyush.jena@research.iiit.ac.in)
+- **C Swaroop** (2022101114, swaroop.c@students.iiit.ac.in)
 
-# Medical RAG Pipeline (Basics of Human Anatomy) - Mid-Submission
+## Work Contributions
 
-A Retrieval-Augmented Generation (RAG) ready pipeline for undergraduate-level human Anatomy & Physiology content, based on OpenStax A&P 2e materials.
+- **Pratyush Jena**: Data Collection and Organization, Embedding and Indexing, Document Generation and emailing pdf, Frontend
+- **Swaroop C**: Preprocessing and Chunking, RAG Retrieval, SME Capabilities, Agent Workflow, Guardrails, Prompting Strategies
+
+# Medical RAG Pipeline (Basics of Human Anatomy) - Post Mid-Evaluation
+
+A sophisticated Retrieval-Augmented Generation (RAG) system for undergraduate-level human Anatomy & Physiology content, based on OpenStax A&P 2e materials. Enhanced with conversational AI, advanced prompt engineering, session management, and comprehensive educational interfaces.
 
 ## Key Features
 
@@ -15,27 +20,42 @@ A Retrieval-Augmented Generation (RAG) ready pipeline for undergraduate-level hu
 - **FAISS vector indexing** — Fast similarity search at multiple granularities
 - **Interactive hierarchical retrieval** — Zoom in/out through document structure
 - **Comprehensive evaluation** — Retrieval metrics across models and granularities
+- **Conversational AI** — Session-based interactions with context awareness
+- **Advanced prompt engineering** — Optimized prompts for various educational tasks
+- **Multi-modal educational interfaces** — Chat, quiz, reasoning, explanation, and export features
+- **Profanity filtering** — Content moderation for safe educational use
+- **Entity resolution** — Coreference resolution and context enhancement
+- **Session management** — Persistent conversation histories and state management
 
 ---
 
 ## Table of Contents
 
-1. [Project Goals](#project-goals)  
-2. [Pipeline Overview](#pipeline-overview)  
-   - [Step A: Collect & Organize Documents](#step-a-collect--organize-documents)  
-   - [Step B: Preprocess & Chunk](#step-b-preprocess--chunk)  
-   - [Step C: Embed & Index](#step-c-embed--index)  
-   - [Step D: Retrieval & Evaluation](#step-d-retrieval--evaluation)  
-3. [Quick Start](#quick-start)  
-   - [Environment Setup](#environment-setup)  
-   - [Build Indexes](#build-indexes)  
-   - [Interactive Retrieval Demo](#interactive-retrieval-demo)  
-   - [Offline Retrieval Evaluation](#offline-retrieval-evaluation)  
-4. [Repository Structure](#repository-structure)  
-   - [Data](#data)  
-   - [rag_pipeline/](#rag_pipeline)  
-   - [scripts/](#scripts)  
-5. [Evaluation Metrics](#evaluation-metrics)  
+1. [Project Goals](#project-goals)
+2. [Post-Mid Evaluation Enhancements](#post-mid-evaluation-enhancements)
+3. [Pipeline Overview](#pipeline-overview)
+   - [Step A: Collect & Organize Documents](#step-a-collect--organize-documents)
+   - [Step B: Preprocess & Chunk](#step-b-preprocess--chunk)
+   - [Step C: Embed & Index](#step-c-embed--index)
+   - [Step D: Retrieval & Evaluation](#step-d-retrieval--evaluation)
+4. [Advanced Features](#advanced-features)
+   - [Conversational AI System](#conversational-ai-system)
+   - [Advanced Prompt Engineering](#advanced-prompt-engineering)
+   - [Educational Interfaces](#educational-interfaces)
+   - [Content Moderation](#content-moderation)
+   - [Session Management](#session-management)
+5. [Quick Start](#quick-start)
+   - [Environment Setup](#environment-setup)
+   - [Build Indexes](#build-indexes)
+   - [Interactive Retrieval Demo](#interactive-retrieval-demo)
+   - [Offline Retrieval Evaluation](#offline-retrieval-evaluation)
+6. [Repository Structure](#repository-structure)
+   - [Data](#data)
+   - [rag_pipeline/](#rag_pipeline)
+   - [scripts/](#scripts)
+7. [Evaluation Metrics](#evaluation-metrics)
+8. [Technical Architecture](#technical-architecture)
+9. [API Endpoints](#api-endpoints)
 
 ---
 
@@ -64,7 +84,7 @@ Text undergoes comprehensive preprocessing:
 ### **Multi-Granularity Retrieval**
 Three hierarchical views of content:
 - **`g2048`** — Section-level chunks (~2048 tokens)
-- **`g0512`** — Subsection-level chunks (~512 tokens)  
+- **`g0512`** — Subsection-level chunks (~512 tokens)
 - **`g0128`** — Paragraph/fact-level chunks (~128 tokens)
 
 These views maintain parent-child relationships, enabling deterministic navigation between "big picture" summaries and fine-grained details.
@@ -76,6 +96,44 @@ Multiple state-of-the-art embedding models indexed in parallel:
 - `intfloat/e5-base-v2`
 
 Systematic evaluation identifies optimal model-granularity combinations for different query types.
+
+---
+
+## Post-Mid Evaluation Enhancements
+
+Since the mid-evaluation submission, the project has been significantly enhanced with advanced conversational AI capabilities, improved user interfaces, and robust safety features:
+
+### **Conversational AI System**
+- **State Management**: Persistent session-based conversations with context awareness
+- **Intent Detection**: Automatic classification of educational intents (research, explanation, quiz, reasoning)
+- **Agent Routing**: Dynamic selection of appropriate AI agents based on query type
+- **Conversation Planning**: Structured multi-step conversation workflows using LangGraph
+- **Context Enhancement**: Coreference resolution and pronoun handling for natural interactions
+
+### **Advanced Prompt Engineering**
+- **Optimized Prompts**: Domain-specific prompt templates for medical education
+- **Few-Shot Learning**: Example-based prompt optimization with adaptive templates
+- **Multi-Modal Output**: Specialized templates for different educational formats (quizzes, explanations, summaries)
+- **Continuous Improvement**: Performance-based prompt refinement and A/B testing
+
+### **Multi-Modal Educational Interfaces**
+- **Chat Interface**: Natural language Q&A with context-aware responses
+- **Quiz Generation**: Dynamic quiz creation with multiple-choice questions and detailed explanations
+- **Reasoning Interface**: Step-by-step problem-solving for complex medical concepts
+- **Explanation Interface**: Adaptive explanations with difficulty level customization
+- **Export Functionality**: PDF report generation with citations and references
+
+### **Enhanced Safety Features**
+- **Profanity Filtering**: Comprehensive content moderation for educational appropriateness
+- **Entity Resolution**: Coreference resolution for natural conversation handling
+- **Context Awareness**: Conversation history integration for coherent multi-turn interactions
+- **Session Management**: Automated session cleanup and TTL-based expiry
+
+### **Technical Improvements**
+- **Modern API Architecture**: FastAPI-based backend with comprehensive error handling
+- **Hybrid Retrieval**: Multiple retrieval strategies (dense, sparse, rerank)
+- **Performance Optimization**: Efficient caching and response streaming
+- **Comprehensive Testing**: End-to-end evaluation with multiple metrics
 
 ---
 
@@ -243,7 +301,7 @@ python rag_pipeline/hierarchical_prompt.py
 
 2. **Select Starting Granularity:**
    - `small` → Search g0128 (paragraph-level chunks)
-   - `medium` → Search g0512 (subsection-level chunks)  
+   - `medium` → Search g0512 (subsection-level chunks)
    - `large` → Search g2048 (section-level chunks)
 
 3. **Retrieve Best Match** — Semantic similarity search returns most relevant chunk
@@ -272,7 +330,7 @@ python rag_pipeline/eval_retrieval.py
 
 1. **Test Queries** — Curated set of canonical medical questions:
    - "Steps of hemostasis"
-   - "Compare CNS vs PNS glial cells"  
+   - "Compare CNS vs PNS glial cells"
    - "Describe cardiac cycle phases"
    - ...and more
 
@@ -289,6 +347,83 @@ rag_pipeline/artifacts/eval/<timestamp>/
     per_query.csv    # Detailed per-query performance
     hits.csv         # Retrieved chunks with relevance scores
 ```
+
+---
+
+## Advanced Features
+
+### Conversational AI System
+
+The system now includes a sophisticated conversational AI architecture built on LangGraph and LangChain:
+
+**Core Components:**
+- **Intent Detection:** Automatically identifies user intents (research, quiz, explanation, reasoning)
+- **Agent Routing:** Selects appropriate specialized agents based on query type
+- **State Management:** Maintains conversation state across multiple turns
+- **Context Enhancement:** Resolves pronouns and references using coreference resolution
+
+**Conversation Workflow:**
+```
+User Input → Intent Detection → Agent Routing → Response Generation → State Update
+```
+
+**Example Integration:**
+```python
+from rag_pipeline.conversational.workflow import conversational_workflow
+
+# Process a message in the context of a persistent conversation
+result = await conversational_workflow.process_message(
+    user_input="How does the heart pump blood?",
+    session_id="session_abc123"
+)
+```
+
+### Advanced Prompt Engineering
+
+The system features an adaptive prompt optimization system:
+
+- **Dynamic Templates:** Medical-specific prompt templates with domain knowledge
+- **Few-Shot Learning:** Example-based learning for improved response quality
+- **Continuous Improvement:** A/B testing and performance-based prompt refinement
+- **Task-Specific Optimization:** Specialized prompts for different educational tasks
+
+**Example Template Structure:**
+```python
+class QuizItem(BaseModel):
+    question: str
+    options: List[str] = Field(..., min_items=4, max_items=4)
+    correct_option: str  # "A" | "B" | "C" | "D"
+    explanation: str
+    source_id: str       # "S1", "S2", ...
+```
+
+### Educational Interfaces
+
+The frontend provides multiple educational modalities:
+
+- **Chat Interface:** Natural language Q&A with contextual follow-up support
+- **Quiz Interface:** Dynamic quiz generation with immediate feedback
+- **Reasoning Interface:** Step-by-step problem-solving for complex concepts
+- **Explanation Interface:** Detailed explanations with adjustable difficulty levels
+- **Report Interface:** Export functionality with proper citations and formatting
+
+### Content Moderation
+
+A comprehensive content safety system ensures educational appropriateness:
+
+- **Profanity Detection:** Multi-layer profanity filtering with context awareness
+- **Content Sanitization:** Automatic filtering of inappropriate content
+- **Educational Focus:** Ensuring responses stay within medical education scope
+- **Safety Override:** Fail-safe mechanisms for unexpected inputs
+
+### Session Management
+
+Persistent conversation state with automatic cleanup:
+
+- **Session Creation:** Unique session IDs with creation timestamps
+- **State Persistence:** Conversation history and current state storage
+- **Automatic Expiry:** TTL-based session cleanup for resource management
+- **Context Carryover:** Maintaining context across multiple interactions
 
 ---
 
@@ -685,4 +820,153 @@ Metrics computed for each combination of:
 - *"g0128 struggles with Hit@1 due to overly narrow context missing broader concepts"*
 - *"bge-base at g0512 provides optimal balance for multi-system anatomy questions"*
 
+---
+
+## Technical Architecture
+
+The system follows a modern microservices architecture with clear separation of concerns:
+
+### **Frontend Architecture**
+
+**Technology Stack:**
+- **React 18.x** — Component-based UI with hooks
+- **React Router** — Client-side routing between interfaces
+- **Axios** — API communication layer
+- **CSS Modules** — Component-scoped styling
+
+**Key Components:**
+- **Session Management** — Persistent conversation states across page refreshes
+- **Multi-Modal Interfaces** — Separate components for each educational modality
+- **Real-time Feedback** — Loading states and error handling
+- **Responsive Design** — Mobile and desktop compatibility
+
+### **Backend Architecture**
+
+**Technology Stack:**
+- **Python 3.10** — Core application logic
+- **FastAPI** — High-performance API framework with automatic documentation
+- **LangChain** — LLM orchestration and RAG components
+- **LangGraph** — Stateful conversational workflows
+- **FAISS** — Efficient vector similarity search
+- **Pydantic** — Data validation and serialization
+
+**Service Layers:**
+- **API Layer** — REST endpoints with request/response validation
+- **Service Layer** — Business logic and conversation management
+- **Data Access Layer** — Vector store and document retrieval
+- **Utility Layer** — Content moderation, tokenization, and helpers
+
+### **Data Flow Architecture**
+
+```
+                    Frontend Request
+                         │
+                    ┌────▼────┐
+                    │  API    │
+                    │ Gateway │
+                    └────┬────┘
+                         │
+                    ┌────▼────┐
+                    │ Intent  │
+                    │Detector │
+                    └────┬────┘
+                         │
+        ┌────────────────┼────────────────┐
+        │                │                │
+    ┌───▼───┐        ┌───▼───┐        ┌───▼───┐
+    │Chat   │        │Quiz   │        │Other  │
+    │Agent  │        │Agent  │        │Agents │
+    └───┬───┘        └───┬───┘        └───┬───┘
+        │                │                │
+        └────────────────┼────────────────┘
+                         │
+                    ┌────▼────┐
+                    │ RAG     │
+                    │System   │
+                    └────┬────┘
+                         │
+                    ┌────▼────┐
+                    │Vector   │
+                    │Store    │
+                    └─────────┘
+```
+
+---
+
+## API Endpoints
+
+The system provides comprehensive API endpoints for all educational modalities:
+
+### **Chat Endpoints**
+
+**POST `/chat/`** — Process natural language queries
+```json
+{
+  "query": "What is the function of the sinoatrial node?",
+  "session_id": "session_abc123"
+}
+```
+
+**Response:**
+```json
+{
+  "query": "What is the function of the sinoatrial node?",
+  "response": "The sinoatrial (SA) node is the heart's natural pacemaker...",
+  "session_id": "session_abc123",
+  "intent": "research",
+  "agent_used": "research",
+  "sources": ["source_1", "source_2"],
+  "context_used": [{"role": "user", "content": "..."}]
+}
+```
+
+### **Quiz Endpoints**
+
+**POST `/quiz/generate`** — Generate educational quizzes
+```json
+{
+  "topic": "Cardiac Physiology",
+  "num_questions": 5,
+  "session_id": "session_abc123"
+}
+```
+
+**Response:**
+```json
+{
+  "topic": "Cardiac Physiology",
+  "questions": [
+    {
+      "question": "What is the primary function of the SA node?",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+      "correct_option": "A",
+      "explanation": "The SA node generates electrical impulses...",
+      "source_id": "S1"
+    }
+  ],
+  "sources": [...],
+  "context_used": [...]
+}
+```
+
+### **Session Management Endpoints**
+
+**GET `/conversation/session/{session_id}`** — Retrieve session state
+**DELETE `/conversation/session/{session_id}`** — Delete session
+
+### **Other Endpoints**
+
+**Reasoning**: `/reasoning/` — Complex problem-solving interface
+**Explanation**: `/explain/` — Detailed concept explanation
+**Report**: `/report/` — Export functionality with citations
+
+**Health Check**: `GET /health` — System health monitoring
+**Root**: `GET /` — Service status information
+
+All endpoints include:
+- **Input validation** — Pydantic-based request validation
+- **Error handling** — Comprehensive error responses
+- **Content moderation** — Profanity filtering and safety checks
+- **Rate limiting** — Configurable request rate controls
+- **Authentication** — Optional session-based authentication
 
